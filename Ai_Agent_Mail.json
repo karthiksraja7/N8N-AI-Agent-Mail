@@ -1,0 +1,154 @@
+{
+  "name": "Ai_Agent_Mail",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -448,
+        -32
+      ],
+      "id": "77aaca56-9bb6-41ec-8fdb-921f1abf33b0",
+      "name": "When chat message received",
+      "webhookId": "2d27e313-51b5-4330-a432-8ab5894b67f0"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "=Imagine three different expert copywriters are collaborating to draft a professional email. \n\nStep 1: Each expert will independently brainstorm one unique approach for the email (e.g., direct, consultative, or storytelling) based on the input data: {{ $json.body }}.\nStep 2: The experts share their drafts and critique each other's work for clarity, tone, and call-to-action effectiveness.\nStep 3: If an expert realizes their approach is weak or inappropriate for the recipient, they will \"leave the group\" and stop contributing.\nStep 4: The remaining experts will combine the best elements of their thoughts into a single, optimized final email.\n\nOutput only the final email in this format:\nSubject: [Subject Line]\nBody: [Email Body]\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -240,
+        -32
+      ],
+      "id": "773ad3f9-5956-4bfc-834c-ef896f530323",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -384,
+        176
+      ],
+      "id": "7d16ca68-462b-4c60-9199-5cb5c1964757",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "SKjEdjMlkRrvEk0E",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -240,
+        176
+      ],
+      "id": "5166b59b-04b2-4020-9aec-b268a8e03798",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('To', ``, 'string') }}",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', ``, 'string') }}",
+        "emailType": "text",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        -96,
+        176
+      ],
+      "id": "c4ef27ed-be85-41f9-a20b-44bf82931bd2",
+      "name": "Send a message in Gmail",
+      "webhookId": "cc269225-d4cf-4fcb-9485-3f0355aea25d",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "QGn5ecliATfQtwki",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "26c4703d-1eae-4cd6-8710-74447c1adddd",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "dd6f17d518e72c7a1dcdf6d7f32cc93671e1f8c59308cd74b6f661a54b2041bb"
+  },
+  "id": "TxFbBQlcVl17G58I",
+  "tags": []
+}
